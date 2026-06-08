@@ -1,0 +1,195 @@
+/* ─── MongoDB Atlas Brand Colors ─────────────────────────────────────────── */
+
+:root,
+[data-md-color-scheme="slate"] {
+  --md-primary-fg-color:        #001E2B;
+  --md-primary-fg-color--light: #023430;
+  --md-primary-fg-color--dark:  #001119;
+  --md-accent-fg-color:         #00ED64;
+  --md-accent-fg-color--transparent: rgba(0, 237, 100, 0.1);
+}
+
+[data-md-color-scheme="default"] {
+  --md-primary-fg-color:        #023430;
+  --md-primary-fg-color--light: #034B44;
+  --md-primary-fg-color--dark:  #001E2B;
+  --md-accent-fg-color:         #00684A;
+  --md-accent-fg-color--transparent: rgba(0, 104, 74, 0.1);
+}
+
+/* ─── Header / Tabs ──────────────────────────────────────────────────────── */
+.md-header {
+  background-color: var(--md-primary-fg-color);
+}
+
+/* ─── Admonition: MongoDB-themed custom type ─────────────────────────────── */
+:root {
+  --md-admonition-icon--mongodb: url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2C8.5 2 6 5 6 9c0 3.5 3 7.5 5.5 11.5.4.6 1.1.6 1.5 0C15 16.5 18 12.5 18 9c0-4-2.5-7-6-7zm0 3a1.5 1.5 0 110 3 1.5 1.5 0 010-3z"/></svg>');
+}
+
+.md-typeset .admonition.mongodb,
+.md-typeset details.mongodb {
+  border-color: #00ED64;
+}
+.md-typeset .mongodb > .admonition-title,
+.md-typeset .mongodb > summary {
+  background-color: rgba(0, 237, 100, 0.1);
+}
+.md-typeset .mongodb > .admonition-title::before,
+.md-typeset .mongodb > summary::before {
+  background-color: #00ED64;
+  -webkit-mask-image: var(--md-admonition-icon--mongodb);
+  mask-image: var(--md-admonition-icon--mongodb);
+}
+
+/* ─── Code Blocks ────────────────────────────────────────────────────────── */
+.md-typeset code {
+  font-size: 0.82em;
+}
+
+/* ─── Mermaid Diagrams — Bigger + Zoomable ───────────────────────────────── */
+
+/* Make diagrams larger by default */
+.md-typeset .mermaid {
+  font-size: 16px !important;
+  cursor: zoom-in;
+  position: relative;
+  padding: 1.5rem 1rem;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 8px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.md-typeset .mermaid:hover {
+  border-color: var(--md-accent-fg-color);
+  box-shadow: 0 0 0 1px var(--md-accent-fg-color--transparent);
+}
+
+/* "Click to zoom" badge */
+.md-typeset .mermaid::after {
+  content: "🔍 Click to zoom";
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  font-size: 0.7rem;
+  font-family: var(--md-text-font-family);
+  color: var(--md-default-fg-color--light);
+  background: var(--md-default-bg-color);
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 4px;
+  padding: 2px 8px;
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+  z-index: 2;
+}
+.md-typeset .mermaid:hover::after {
+  opacity: 1;
+}
+
+/* Increase Mermaid SVG node text */
+.mermaid .nodeLabel,
+.mermaid .edgeLabel,
+.mermaid .label,
+.mermaid .cluster-label {
+  font-size: 14px !important;
+}
+
+/* ─── Fullscreen Zoom Overlay ────────────────────────────────────────────── */
+.diagram-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+  cursor: zoom-out;
+}
+.diagram-overlay.active {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.diagram-overlay__content {
+  transform-origin: center center;
+  transition: transform 0.15s ease;
+  max-width: 95vw;
+  max-height: 90vh;
+  overflow: visible;
+}
+.diagram-overlay__content .mermaid {
+  background: var(--md-default-bg-color);
+  border-radius: 12px;
+  padding: 2rem;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  cursor: default;
+}
+.diagram-overlay__content .mermaid::after {
+  display: none;
+}
+
+/* Zoom controls bar */
+.diagram-zoom-controls {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10001;
+  display: none;
+  align-items: center;
+  gap: 6px;
+  background: var(--md-default-bg-color);
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 8px;
+  padding: 6px 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+  font-family: var(--md-text-font-family);
+}
+.diagram-overlay.active ~ .diagram-zoom-controls {
+  display: flex;
+}
+
+.diagram-zoom-controls button {
+  background: var(--md-default-fg-color--lightest);
+  border: none;
+  border-radius: 6px;
+  color: var(--md-default-fg-color);
+  width: 34px;
+  height: 34px;
+  font-size: 1.1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s;
+}
+.diagram-zoom-controls button:hover {
+  background: var(--md-accent-fg-color--transparent);
+  color: var(--md-accent-fg-color);
+}
+
+.diagram-zoom-controls .zoom-level {
+  font-size: 0.78rem;
+  color: var(--md-default-fg-color--light);
+  min-width: 48px;
+  text-align: center;
+  font-weight: 600;
+  user-select: none;
+}
+
+/* ─── Status Badges ──────────────────────────────────────────────────────── */
+.status-badge {
+  display: inline-block;
+  padding: 0.2em 0.6em;
+  border-radius: 1em;
+  font-size: 0.75em;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+.status-badge--green  { background: rgba(0,237,100,0.15); color: #00ED64; }
+.status-badge--yellow { background: rgba(255,217,61,0.15); color: #d4a800; }
+.status-badge--red    { background: rgba(255,107,107,0.15); color: #FF6B6B; }

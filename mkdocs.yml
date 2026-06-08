@@ -1,0 +1,127 @@
+site_name: MongoDB Atlas POC
+site_description: Product Inventory REST API with Dashboard — MongoDB Atlas Proof of Concept
+site_author: Tharindu — Atlas POC
+site_url: ""
+
+# ─── Theme ──────────────────────────────────────────────────────────────────────
+theme:
+  name: material
+  custom_dir: overrides
+  language: en
+
+  palette:
+    - scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+    - scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+
+  font:
+    text: Inter
+    code: JetBrains Mono
+
+  icon:
+    logo: material/leaf
+    repo: fontawesome/brands/github
+
+  features:
+    - navigation.tabs
+    - navigation.tabs.sticky
+    - navigation.sections
+    - navigation.expand
+    - navigation.top
+    - navigation.footer
+    - navigation.instant
+    - navigation.instant.progress
+    - toc.follow
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.code.annotate
+    - content.tabs.link
+
+# ─── Custom CSS ─────────────────────────────────────────────────────────────────
+extra_css:
+  - stylesheets/extra.css
+
+# ─── Custom JS ──────────────────────────────────────────────────────────────────
+extra_javascript:
+  - javascripts/extra.js
+
+# ─── Navigation ─────────────────────────────────────────────────────────────────
+nav:
+  - Home: index.md
+  - Architecture:
+      - System Overview: architecture/overview.md
+      - Database Architecture: architecture/database.md
+      - Schema Design: architecture/schema.md
+      - Indexing Strategy: architecture/indexing.md
+  - API Reference:
+      - Endpoints: api/endpoints.md
+      - Error Handling: api/errors.md
+  - Frontend:
+      - Dashboard UI: frontend/dashboard.md
+  - Operations:
+      - Getting Started: operations/getting-started.md
+      - Data Seeding: operations/seeding.md
+      - Configuration: operations/configuration.md
+
+# ─── Plugins ────────────────────────────────────────────────────────────────────
+plugins:
+  - search
+
+# ─── Markdown Extensions ───────────────────────────────────────────────────────
+markdown_extensions:
+  # Python Markdown
+  - abbr
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+      toc_depth: 3
+
+  # PyMdown Extensions
+  - pymdownx.arithmatex:
+      generic: true
+  - pymdownx.betterem
+  - pymdownx.caret
+  - pymdownx.details
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.keys
+  - pymdownx.mark
+  - pymdownx.smartsymbols
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - pymdownx.tilde
+
+# ─── Extra ──────────────────────────────────────────────────────────────────────
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com
+  generator: false

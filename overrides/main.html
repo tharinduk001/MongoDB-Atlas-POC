@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block extrahead %}
+{# Force Mermaid Shadow DOMs to be open so zoom script can access SVGs #}
+<script>
+  (function() {
+    var orig = Element.prototype.attachShadow;
+    Element.prototype.attachShadow = function(opts) {
+      if (opts && opts.mode === 'closed') {
+        opts = Object.assign({}, opts, { mode: 'open' });
+      }
+      return orig.call(this, opts);
+    };
+  })();
+</script>
+{% endblock %}
