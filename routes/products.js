@@ -1,46 +1,59 @@
-/**
- * routes/products.js
- * Complete CRUD REST API for Products
- * Demonstrates: Create, Read, Update, Delete, Search, Aggregation, Pagination
- */
-
-const express  = require("express");
+const express = require("express");
 const mongoose = require("mongoose");
-const Product  = require("../models/product");
+const Product = require("../models/product");
 
 const router = express.Router();
 
-// ─── Helper: Validate MongoDB ObjectId ───────────────────────────────────────
-const isValidId = (id) => mongoose.Types.ObjectId.isValid(id);
-
-// ─────────────────────────────────────────────────────────────────────────────
 // GET /api/products/stats
 // Aggregation pipeline — category breakdown with price & stock stats
-// NOTE: Must come before /:id to avoid "stats" being matched as an ID
-// ─────────────────────────────────────────────────────────────────────────────
-router.get("/stats", async (req, res, next) => {
+router.get("/stats", async (req, res) => {
   try {
-    const stats = await Product.getStats();
+    // Aggregation logic moved here from model statics
+    const stats = await Product.aggregate([
+      { $match: { isActive: true } },
+      {
+        $group: {
+          _id: "$category",
+          count: { $sum: 1 },
+          totalStock: { $sum: "$stock" },
+          avgPrice: { $avg: "$price" },
+          maxPrice: { $max: "$price" },
+          minPrice: { $min: "$price" },
+        },
+      },
+      { $sort: { count: -1 } },
+      {
+        $project: {
+          category: "$_id",
+          count: 1,
+          totalStock: 1,
+          avgPrice: { $round: ["$avgPrice", 2] },
+          maxPrice: 1,
+          minPrice: 1,
+          _id: 0,
+        },
+      },
+    ]);
 
     // Overall summary
     const overall = await Product.aggregate([
       { $match: { isActive: true } },
       {
         $group: {
-          _id:          null,
-          totalProducts:{ $sum: 1 },
-          totalStock:   { $sum: "$stock" },
-          totalValue:   { $sum: { $multiply: ["$price", "$stock"] } },
-          avgPrice:     { $avg: "$price" },
+          _id: null,
+          totalProducts: { $sum: 1 },
+          totalStock: { $sum: "$stock" },
+          totalValue: { $sum: { $multiply: ["$price", "$stock"] } },
+          avgPrice: { $avg: "$price" },
         },
       },
       {
         $project: {
-          _id:           0,
+          _id: 0,
           totalProducts: 1,
-          totalStock:    1,
-          totalValue:    { $round: ["$totalValue", 2] },
-          avgPrice:      { $round: ["$avgPrice", 2] },
+          totalStock: 1,
+          totalValue: { $round: ["$totalValue", 2] },
+          avgPrice: { $round: ["$avgPrice", 2] },
         },
       },
     ]);
@@ -48,102 +61,92 @@ router.get("/stats", async (req, res, next) => {
     res.json({
       success: true,
       data: {
-        summary:    overall[0] || {},
+        summary: overall[0] || {},
         byCategory: stats,
       },
     });
   } catch (err) {
-    next(err);
+    res.status(500).json({ success: false, message: "Server Error", error: err.message });
   }
 });
 
-// ─────────────────────────────────────────────────────────────────────────────
 // GET /api/products/search?q=keyword
 // Full-text search using Atlas text index
-// ─────────────────────────────────────────────────────────────────────────────
-router.get("/search", async (req, res, next) => {
+router.get("/search", async (req, res) => {
   try {
     const { q, limit = 10 } = req.query;
 
     if (!q || q.trim().length < 1) {
-      return res.status(400).json({
-        success: false,
-        message: "Search query 'q' is required",
-      });
+      return res.status(400).json({ success: false, message: "Search query 'q' is required" });
     }
 
-    const products = await Product.search(q.trim(), parseInt(limit));
+    // Search logic moved here from model statics
+    const products = await Product.find(
+      { $text: { $search: q.trim() }, isActive: true },
+      { score: { $meta: "textScore" } }
+    )
+      .sort({ score: { $meta: "textScore" } })
+      .limit(parseInt(limit));
 
     res.json({
       success: true,
-      query:   q,
-      count:   products.length,
-      data:    products,
+      query: q,
+      count: products.length,
+      data: products,
     });
   } catch (err) {
-    next(err);
+    res.status(500).json({ success: false, message: "Server Error", error: err.message });
   }
 });
 
-// ─────────────────────────────────────────────────────────────────────────────
 // GET /api/products
 // List all products with filtering, sorting, and pagination
-// Query params: category, minPrice, maxPrice, inStock, page, limit, sort
-// ─────────────────────────────────────────────────────────────────────────────
-router.get("/", async (req, res, next) => {
+router.get("/", async (req, res) => {
   try {
     const {
       category,
       minPrice,
       maxPrice,
       inStock,
-      page   = 1,
-      limit  = 10,
-      sort   = "-createdAt",  // Default: newest first
+      page = 1,
+      limit = 10,
+      sort = "-createdAt",
     } = req.query;
 
-    // ── Build Filter ──
     const filter = { isActive: true };
 
-    if (category)               filter.category = category;
-    if (inStock === "true")     filter.stock    = { $gt: 0 };
+    if (category) filter.category = category;
+    if (inStock === "true") filter.stock = { $gt: 0 };
     if (minPrice || maxPrice) {
       filter.price = {};
       if (minPrice) filter.price.$gte = parseFloat(minPrice);
       if (maxPrice) filter.price.$lte = parseFloat(maxPrice);
     }
 
-    // ── Pagination ──
-    const pageNum  = Math.max(1, parseInt(page));
+    const pageNum = Math.max(1, parseInt(page));
     const limitNum = Math.min(50, Math.max(1, parseInt(limit)));
-    const skip     = (pageNum - 1) * limitNum;
+    const skip = (pageNum - 1) * limitNum;
 
-    // ── Execute Query ──
-    const [products, total] = await Promise.all([
-      Product.find(filter).sort(sort).skip(skip).limit(limitNum),
-      Product.countDocuments(filter),
-    ]);
+    const products = await Product.find(filter).sort(sort).skip(skip).limit(limitNum);
+    const total = await Product.countDocuments(filter);
 
     res.json({
-      success:    true,
-      count:      products.length,
+      success: true,
+      count: products.length,
       total,
-      page:       pageNum,
+      page: pageNum,
       totalPages: Math.ceil(total / limitNum),
-      data:       products,
+      data: products,
     });
   } catch (err) {
-    next(err);
+    res.status(500).json({ success: false, message: "Server Error", error: err.message });
   }
 });
 
-// ─────────────────────────────────────────────────────────────────────────────
 // GET /api/products/:id
-// Get a single product by MongoDB ObjectId
-// ─────────────────────────────────────────────────────────────────────────────
-router.get("/:id", async (req, res, next) => {
+router.get("/:id", async (req, res) => {
   try {
-    if (!isValidId(req.params.id)) {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
       return res.status(400).json({ success: false, message: "Invalid product ID format" });
     }
 
@@ -155,55 +158,65 @@ router.get("/:id", async (req, res, next) => {
 
     res.json({ success: true, data: product });
   } catch (err) {
-    next(err);
+    res.status(500).json({ success: false, message: "Server Error", error: err.message });
   }
 });
 
-// ─────────────────────────────────────────────────────────────────────────────
 // POST /api/products
-// CREATE a new product
-// ─────────────────────────────────────────────────────────────────────────────
-router.post("/", async (req, res, next) => {
+router.post("/", async (req, res) => {
   try {
-    const product = new Product(req.body);
-    const saved   = await product.save();
+    const productData = req.body;
+
+    // Explicitly generate SKU if not provided (moved from model hook)
+    if (!productData.sku && productData.category) {
+      const prefix = productData.category.substring(0, 3).toUpperCase();
+      const timestamp = Date.now().toString(36).toUpperCase();
+      productData.sku = `${prefix}-${timestamp}`;
+    }
+
+    // Explicitly normalize tags (moved from model hook)
+    if (productData.tags && Array.isArray(productData.tags)) {
+      productData.tags = productData.tags.map(t => t.toLowerCase().trim());
+    }
+
+    const product = new Product(productData);
+    const saved = await product.save();
 
     res.status(201).json({
       success: true,
       message: "Product created successfully",
-      data:    saved,
+      data: saved,
     });
   } catch (err) {
-    // Mongoose validation errors → 400
     if (err.name === "ValidationError") {
       const errors = Object.values(err.errors).map((e) => e.message);
       return res.status(400).json({ success: false, message: "Validation failed", errors });
     }
-    // Duplicate key (sku unique constraint)
     if (err.code === 11000) {
       return res.status(409).json({ success: false, message: "SKU already exists" });
     }
-    next(err);
+    res.status(500).json({ success: false, message: "Server Error", error: err.message });
   }
 });
 
-// ─────────────────────────────────────────────────────────────────────────────
 // PUT /api/products/:id
-// UPDATE a product (partial update supported)
-// ─────────────────────────────────────────────────────────────────────────────
-router.put("/:id", async (req, res, next) => {
+router.put("/:id", async (req, res) => {
   try {
-    if (!isValidId(req.params.id)) {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
       return res.status(400).json({ success: false, message: "Invalid product ID format" });
+    }
+
+    const productData = req.body;
+    
+    // Explicitly normalize tags on update
+    if (productData.tags && Array.isArray(productData.tags)) {
+      productData.tags = productData.tags.map(t => t.toLowerCase().trim());
     }
 
     const product = await Product.findByIdAndUpdate(
       req.params.id,
-      { $set: req.body },
-      {
-        new:          true,   // Return the updated document
-        runValidators:true,   // Run schema validators on update
-      }
+      { $set: productData },
+      { new: true, runValidators: true }
     );
 
     if (!product) {
@@ -213,24 +226,21 @@ router.put("/:id", async (req, res, next) => {
     res.json({
       success: true,
       message: "Product updated successfully",
-      data:    product,
+      data: product,
     });
   } catch (err) {
     if (err.name === "ValidationError") {
       const errors = Object.values(err.errors).map((e) => e.message);
       return res.status(400).json({ success: false, message: "Validation failed", errors });
     }
-    next(err);
+    res.status(500).json({ success: false, message: "Server Error", error: err.message });
   }
 });
 
-// ─────────────────────────────────────────────────────────────────────────────
 // DELETE /api/products/:id
-// DELETE a product (hard delete — removes from Atlas)
-// ─────────────────────────────────────────────────────────────────────────────
-router.delete("/:id", async (req, res, next) => {
+router.delete("/:id", async (req, res) => {
   try {
-    if (!isValidId(req.params.id)) {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
       return res.status(400).json({ success: false, message: "Invalid product ID format" });
     }
 
@@ -243,10 +253,10 @@ router.delete("/:id", async (req, res, next) => {
     res.json({
       success: true,
       message: `Product "${product.name}" deleted successfully`,
-      data:    { id: product._id, name: product.name },
+      data: { id: product._id, name: product.name },
     });
   } catch (err) {
-    next(err);
+    res.status(500).json({ success: false, message: "Server Error", error: err.message });
   }
 });
 

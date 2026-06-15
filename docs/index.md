@@ -23,13 +23,13 @@ description: MongoDB Atlas POC — Product Inventory REST API with Dashboard
 
     ---
 
-    Single-page dashboard UI served from Express — product management, analytics, and query demos in one view.
+    Single-page dashboard UI served from Express — product management and analytics in one view.
 
--   :material-shield-check-outline:{ .lg .middle } **Production Patterns**
+-   :material-shield-check-outline:{ .lg .middle } **Simple Patterns**
 
     ---
 
-    Connection pooling, graceful shutdown, schema validation, error handling, and indexed queries — all demonstrated.
+    Easy-to-understand Express routing, schema design, and basic queries for beginners to learn from.
 
 </div>
 
@@ -42,13 +42,12 @@ This project is a **Proof of Concept** built for N-able to evaluate MongoDB Atla
 | Capability              | How It's Demonstrated                                      |
 | ----------------------- | ---------------------------------------------------------- |
 | **Cloud Connectivity**  | `mongodb+srv://` connection to Atlas cluster               |
-| **Schema Design**       | Mongoose schema with validation, enums, embedded documents |
-| **Indexing**            | Text index, single-field indexes, compound indexes         |
+| **Schema Design**       | Simplified Mongoose schema definition                      |
+| **Indexing**            | Text index, single-field indexes                           |
 | **CRUD Operations**     | Full Create / Read / Update / Delete via REST API          |
 | **Aggregation**         | `$group`, `$match`, `$project`, `$sort` pipelines          |
 | **Full-Text Search**    | `$text` / `$search` with weighted relevance scoring        |
 | **Pagination**          | Skip/limit pattern with total page calculation             |
-| **Connection Resilience** | Pool sizing, event listeners, graceful shutdown           |
 
 ---
 
@@ -60,7 +59,6 @@ This project is a **Proof of Concept** built for N-able to evaluate MongoDB Atla
 | **Framework**   | Express.js    | 4.19.x   | HTTP server & routing             |
 | **ODM**         | Mongoose      | 8.4.x    | Schema, validation, query builder |
 | **Database**    | MongoDB Atlas | 7.x      | Cloud-managed NoSQL database      |
-| **Logging**     | Morgan        | 1.10.x   | HTTP request logging              |
 | **Security**    | CORS          | 2.8.x    | Cross-Origin Resource Sharing     |
 | **Config**      | dotenv        | 16.4.x   | Environment variable management   |
 | **Dev Tooling** | Nodemon       | 3.1.x    | Auto-restart on file changes      |
@@ -76,16 +74,13 @@ mongodb-atlas-poc/
 ├── server.js                  # Application entry point & Express setup
 │
 ├── config/
-│   └── database.js            # MongoDB Atlas connection, pool, events
+│   └── database.js            # MongoDB Atlas connection
 │
 ├── models/
-│   └── product.js             # Mongoose schema, indexes, virtuals, hooks
+│   └── product.js             # Mongoose schema, indexes
 │
 ├── routes/
 │   └── products.js            # REST API (CRUD + search + aggregation)
-│
-├── middleware/
-│   └── errorHandler.js        # Global Express error handler
 │
 ├── scripts/
 │   └── seed.js                # Database seeder with 10 sample products
@@ -120,3 +115,4 @@ npm run dev
 
 !!! success "Server is running"
     Once started, open [http://localhost:3000](http://localhost:3000) for the dashboard, or hit the [health endpoint](http://localhost:3000/health) to verify the Atlas connection.
+

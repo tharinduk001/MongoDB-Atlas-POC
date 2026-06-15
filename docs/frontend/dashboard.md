@@ -18,7 +18,7 @@ block-beta
         Logo["🍃 MongoDB<br/>Atlas"]
         Nav1["📦 Products"]
         Nav2["📊 Analytics"]
-        Nav3["🔍 Query Demo"]
+
         Nav4["☁️ Atlas Console"]
         Nav5["❤️ Health Check"]
         Status["🟢 Connected"]
@@ -36,7 +36,7 @@ block-beta
 
 ## Views
 
-The dashboard has three views, toggled via sidebar navigation. Only one is visible at a time.
+The dashboard has two views, toggled via sidebar navigation. Only one is visible at a time.
 
 === "Products View"
 
@@ -54,14 +54,6 @@ The dashboard has three views, toggled via sidebar navigation. Only one is visib
 
     - **Category Grid** — cards showing count, total stock, avg/min/max price per category
     - **Code Block** — the actual aggregation pipeline used (`$match → $group → $sort → $project`)
-
-=== "Query Demo View"
-
-    Interactive demonstration of Atlas text search and index features.
-
-    - **Text Search** — input + search button using the `$text` index
-    - **Index Config** — code block showing the text index definition with weights
-    - **cURL Examples** — copy-ready API call samples for all operations
 
 ---
 

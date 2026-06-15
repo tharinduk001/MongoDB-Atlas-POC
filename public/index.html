@@ -502,9 +502,7 @@
       <div class="nav-item" onclick="showView('stats')">
         <span class="nav-icon">📊</span> Analytics
       </div>
-      <div class="nav-item" onclick="showView('queries')">
-        <span class="nav-icon">🔍</span> Query Demo
-      </div>
+
 
       <div class="nav-section-label" style="margin-top:16px;">Atlas Features</div>
       <div class="nav-item" onclick="window.open('https://cloud.mongodb.com','_blank')">
@@ -643,65 +641,7 @@ db.products.aggregate([
       </div>
     </div>
 
-    <!-- ── Query Demo View ── -->
-    <div id="view-queries" style="display:none;">
-      <div class="page-header">
-        <div>
-          <div class="page-title">Query <span>Demo</span></div>
-          <div class="page-desc">Explore Atlas text search, filters, and index usage</div>
-        </div>
-      </div>
 
-      <div class="section-title">🔤 Full-Text Search (Atlas $text Index)</div>
-      <div class="toolbar" style="margin-bottom:8px;">
-        <div class="search-wrap" style="max-width:400px;">
-          <span class="search-icon">🔎</span>
-          <input type="text" id="textSearchInput" placeholder="Try: cloud, cisco, macbook…" />
-        </div>
-        <button class="btn btn-primary" onclick="runTextSearch()">Search Atlas</button>
-      </div>
-      <div id="textSearchResults" style="margin-bottom:28px;"></div>
-
-      <div class="section-title">🛠️ Atlas Index Configuration</div>
-      <div class="code-block">
-<span class="code-comment">// Text index — supports full-text search with relevance scoring</span>
-productSchema.index(
-  { name: "text", description: "text", tags: "text" },
-  { weights: { name: 3, description: 2, tags: 1 } }
-);
-<span class="code-comment">// Compound index — optimises category + price range queries</span>
-productSchema.index({ category: 1, price: 1 });
-<span class="code-comment">// Query using the text index</span>
-Product.find(
-  { $text: { $search: "cloud aws" } },
-  { score: { $meta: "textScore" } }
-).sort({ score: { $meta: "textScore" } });
-      </div>
-
-      <div class="section-title">⚡ Sample API Calls</div>
-      <div class="code-block">
-<span class="code-comment"># CREATE</span>
-curl -X POST http://localhost:3000/api/products \
-  -H "Content-Type: application/json" \
-  -d '{"name":"Atlas M10","category":"Cloud Services","price":57,"stock":999}'
-
-<span class="code-comment"># READ ALL (with filters)</span>
-curl "http://localhost:3000/api/products?category=Electronics&minPrice=100&sort=-price"
-
-<span class="code-comment"># FULL-TEXT SEARCH</span>
-curl "http://localhost:3000/api/products/search?q=cisco+network"
-
-<span class="code-comment"># AGGREGATION STATS</span>
-curl "http://localhost:3000/api/products/stats"
-
-<span class="code-comment"># UPDATE</span>
-curl -X PUT http://localhost:3000/api/products/{id} \
-  -d '{"price":1899,"stock":8}'
-
-<span class="code-comment"># DELETE</span>
-curl -X DELETE http://localhost:3000/api/products/{id}
-      </div>
-    </div>
 
   </main>
 </div>
@@ -853,24 +793,7 @@ curl -X DELETE http://localhost:3000/api/products/{id}
     }
   }
 
-  /* ── Full-Text Search ──────────────────────────────── */
-  async function runTextSearch() {
-    const q = document.getElementById('textSearchInput').value.trim();
-    const el = document.getElementById('textSearchResults');
-    if (!q) { el.innerHTML = ''; return; }
-    el.innerHTML = `<div style="color:var(--mongo-muted);font-size:0.8rem;"><span class="spinner"></span> Searching Atlas…</div>`;
-    try {
-      const r = await fetch(`${API}/products/search?q=${encodeURIComponent(q)}`);
-      const d = await r.json();
-      if (!d.data?.length) { el.innerHTML = `<div style="color:var(--mongo-muted);font-size:0.8rem;">No results for "<b>${esc(q)}</b>"</div>`; return; }
-      el.innerHTML = `<div style="font-size:0.75rem;color:var(--mongo-muted);margin-bottom:10px;">${d.count} result(s) for "<b style="color:var(--mongo-green)">${esc(q)}</b>"</div>` +
-        d.data.map(p => `<div style="display:flex;align-items:center;gap:12px;padding:10px;background:var(--mongo-card);border:1px solid var(--mongo-border);border-radius:8px;margin-bottom:6px;">
-          <span style="font-size:1.2rem;">📦</span>
-          <div style="flex:1"><div style="font-weight:700;">${esc(p.name)}</div><div style="font-size:0.7rem;color:var(--mongo-muted);">${esc(p.category)} · $${p.price}</div></div>
-          <span class="badge badge-green">$${p.price}</span>
-        </div>`).join('');
-    } catch { el.innerHTML = `<div style="color:var(--danger);">Search failed — check server connection</div>`; }
-  }
+
 
   /* ── Create Modal ──────────────────────────────────── */
   function openCreateModal() {
@@ -983,11 +906,11 @@ curl -X DELETE http://localhost:3000/api/products/{id}
 
   /* ── View Switcher ─────────────────────────────────── */
   function showView(name) {
-    ['products','stats','queries'].forEach(v => {
+    ['products','stats'].forEach(v => {
       document.getElementById(`view-${v}`).style.display = v === name ? 'block' : 'none';
     });
     document.querySelectorAll('.nav-item').forEach((el, i) => {
-      el.classList.toggle('active', ['products','stats','queries'][i] === name);
+      el.classList.toggle('active', ['products','stats'][i] === name);
     });
     if (name === 'stats')   loadStatsView();
   }

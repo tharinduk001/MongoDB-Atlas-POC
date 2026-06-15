@@ -1,10 +1,5 @@
-/**
- * scripts/seed.js
- * Seed the MongoDB Atlas database with sample product data
- * Run: node scripts/seed.js
- */
-
-require("dotenv").config({ path: "../.env" });
+const path = require("path");
+require("dotenv").config({ path: path.resolve(__dirname, "../.env") });
 
 const mongoose = require("mongoose");
 const Product  = require("../models/product");
@@ -27,7 +22,7 @@ const SAMPLE_PRODUCTS = [
     description: "Apple M3 Pro chip, 18GB unified memory, 512GB SSD",
     tags:        ["apple", "laptop", "m3", "developer"],
     rating:      4.9,
-    supplier:    { name: "Apple Inc.", country: "USA" },
+    supplierName: "Apple Inc.", supplierCountry: "USA",
   },
   {
     name:        "Dell PowerEdge R750 Server",
@@ -37,7 +32,7 @@ const SAMPLE_PRODUCTS = [
     description: "2x Intel Xeon Silver 4314, 128GB RAM, 4TB NVMe",
     tags:        ["server", "dell", "datacenter"],
     rating:      4.5,
-    supplier:    { name: "Dell Technologies", country: "USA" },
+    supplierName: "Dell Technologies", supplierCountry: "USA",
   },
   {
     name:        "Cisco Catalyst 9300 Switch",
@@ -65,7 +60,7 @@ const SAMPLE_PRODUCTS = [
     description: "Next-gen firewall, 10Gbps throughput, SD-WAN ready",
     tags:        ["fortinet", "firewall", "security", "ngfw"],
     rating:      4.6,
-    supplier:    { name: "Fortinet", country: "USA" },
+    supplierName: "Fortinet", supplierCountry: "USA",
   },
   {
     name:        "Samsung 970 EVO Plus 2TB NVMe",
@@ -114,8 +109,15 @@ const seed = async () => {
     await Product.deleteMany({});
     console.log("🗑️  Cleared existing products");
 
+    // Add SKU to sample products before inserting
+    const productsWithSku = SAMPLE_PRODUCTS.map((p, index) => {
+      const prefix = p.category.substring(0, 3).toUpperCase();
+      const timestamp = (Date.now() + index).toString(36).toUpperCase();
+      return { ...p, sku: `${prefix}-${timestamp}` };
+    });
+
     // Insert sample data
-    const inserted = await Product.insertMany(SAMPLE_PRODUCTS);
+    const inserted = await Product.insertMany(productsWithSku);
     console.log(`✅ Inserted ${inserted.length} sample products`);
 
     inserted.forEach((p) => {
