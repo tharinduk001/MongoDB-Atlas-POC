@@ -1,9 +1,3 @@
-/**
- * config/database.js
- * MongoDB Atlas connection configuration using Mongoose
- * Demonstrates: connection options, retry logic, event listeners
- */
-
 const mongoose = require("mongoose");
 
 const connectDB = async () => {

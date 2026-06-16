@@ -1,13 +1,3 @@
-/**
- * models/product.js
- * Mongoose schema demonstrating:
- *   - Schema design with validation
- *   - Indexes (single, compound, text) for Atlas performance
- *   - Virtual fields
- *   - Pre/post middleware hooks
- *   - Instance and static methods
- */
-
 const mongoose = require("mongoose");
 
 const productSchema = new mongoose.Schema(
